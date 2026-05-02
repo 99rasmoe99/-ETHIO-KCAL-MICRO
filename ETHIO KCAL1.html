@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>ETHIO•KCAL – Plate Builder & Nutrition Compare</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, 'Segoe UI', 'SF Pro Text', 'Roboto', sans-serif;
+      background: #050505;
+      color: #f0f0f0;
+      scroll-behavior: smooth;
+    }
+
+    .app-shell {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px 20px 40px;
+    }
+
+    .hero {
+      margin-bottom: 28px;
+      border-left: 3px solid #E5C07B;
+      padding-left: 18px;
+    }
+
+    h1 {
+      font-size: 28px;
+      letter-spacing: -0.02em;
+      font-weight: 600;
+      background: linear-gradient(135deg, #E5C07B 0%, #d4b05c 100%);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      margin: 0 0 4px 0;
+    }
+
+    .tagline {
+      font-size: 14px;
+      color: #a0a0a0;
+      margin-top: 6px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 24px;
+      background: #0a0a0c;
+      padding: 12px 16px;
+      border-radius: 48px;
+      border: 1px solid #222;
+    }
+
+    .filter-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-chip {
+      background: #0f0f12;
+      border: 1px solid #2c2c30;
+      color: #ccc;
+      padding: 6px 14px;
+      border-radius: 40px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .filter-chip.active {
+      background: #E5C07B20;
+      border-color: #E5C07B;
+      color: #E5C07B;
+      box-shadow: 0 0 4px rgba(229,192,123,0.2);
+    }
+
+    .action-btn {
+      background: transparent;
+      border: 1px solid #3a3a40;
+      color: #ddd;
+      padding: 6px 14px;
+      border-radius: 32px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .action-btn:hover {
+      border-color: #E5C07B;
+      color: #E5C07B;
+      background: #0e0e12;
+    }
+
+    .search-wrapper {
+      margin-left: auto;
+      min-width: 220px;
+    }
+
+    .search-input {
+      background: #070709;
+      border: 1px solid #2a2a2e;
+      border-radius: 40px;
+      padding: 8px 16px;
+      width: 100%;
+      color: white;
+      font-size: 13px;
+      outline: none;
+      transition: 0.2s;
+    }
+
+    .search-input:focus {
+      border-color: #E5C07B;
+    }
+
+    .plate-card {
+      background: #0B0B0F;
+      border-radius: 28px;
+      border: 1px solid #232327;
+      padding: 18px 20px;
+      margin-bottom: 28px;
+      backdrop-filter: blur(2px);
+    }
+
+    .plate-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .plate-header h3 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+      color: #E5C07B;
+      letter-spacing: -0.2px;
+    }
+
+    .small-reset {
+      font-size: 11px;
+      background: #18181c;
+      border: none;
+      padding: 4px 12px;
+    }
+
+    .your-items {
+      background: #030305;
+      border-radius: 20px;
+      padding: 12px 16px;
+      margin: 12px 0 12px;
+      font-size: 13px;
+      max-height: 150px;
+      overflow-y: auto;
+      border: 1px solid #1e1e22;
+    }
+
+    .item-badge {
+      display: inline-block;
+      background: #15151c;
+      border-radius: 24px;
+      padding: 4px 12px;
+      margin: 4px 6px 4px 0;
+      font-size: 12px;
+      border-left: 2px solid #E5C07B;
+    }
+
+    .totals-line {
+      font-size: 14px;
+      font-weight: 600;
+      color: #E5C07B;
+      background: #0E0E12;
+      padding: 10px 16px;
+      border-radius: 40px;
+      display: inline-block;
+    }
+
+    .food-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 18px;
+      margin: 20px 0 32px;
+    }
+
+    .food-tile {
+      background: #0C0C10;
+      border-radius: 24px;
+      border: 1px solid #232329;
+      transition: transform 0.15s ease, border-color 0.2s;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .food-tile:hover {
+      border-color: #E5C07B60;
+      transform: translateY(-2px);
+    }
+
+    .food-img {
+      width: 100%;
+      height: 140px;
+      object-fit: cover;
+      background: #1a1a20;
+      display: block;
+      border-bottom: 1px solid #202024;
+    }
+
+    .food-info {
+      padding: 12px 12px 14px;
+    }
+
+    .food-name {
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.2px;
+      margin-bottom: 6px;
+    }
+
+    .macro-row {
+      display: flex;
+      gap: 10px;
+      font-size: 11px;
+      color: #aaa;
+      margin: 6px 0;
+      flex-wrap: wrap;
+    }
+
+    .macro-row span {
+      background: #16161c;
+      padding: 2px 8px;
+      border-radius: 20px;
+    }
+
+    .add-btn {
+      background: #111116;
+      border: 1px solid #E5C07B;
+      color: #E5C07B;
+      width: 100%;
+      margin-top: 6px;
+      padding: 8px 0;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 12px;
+      cursor: pointer;
+      transition: 0.2s;
+      text-align: center;
+    }
+
+    .add-btn:hover {
+      background: #E5C07B;
+      color: #050505;
+    }
+
+    .compare-btn {
+      background: #111116;
+      border: 1px solid #5a5a66;
+      color: #ccc;
+      width: 100%;
+      margin-top: 6px;
+      padding: 8px 0;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 12px;
+      cursor: pointer;
+      transition: 0.2s;
+      text-align: center;
+    }
+
+    .compare-btn:hover {
+      border-color: #E5C07B;
+      color: #E5C07B;
+      background: #1a1a20;
+    }
+
+    .comparison-panel {
+      background: #07070B;
+      border-radius: 28px;
+      border: 1px solid #24242a;
+      padding: 16px 20px 20px;
+      margin-top: 8px;
+    }
+
+    .comp-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .comp-header h3 {
+      font-size: 18px;
+      font-weight: 600;
+      margin: 0;
+      color: #E5C07B;
+    }
+
+    .comparison-table {
+      border-radius: 20px;
+      overflow-x: auto;
+    }
+
+    .comp-row {
+      display: grid;
+      grid-template-columns: 1.8fr 1fr 1fr 1fr 1fr;
+      gap: 6px;
+      padding: 10px 12px;
+      border-bottom: 1px solid #19191f;
+      font-size: 12px;
+      align-items: center;
+    }
+
+    .comp-row.header {
+      background: #0f0f14;
+      color: #E5C07B;
+      font-weight: 600;
+      border-radius: 16px 16px 0 0;
+      border-bottom: 1px solid #2a2a30;
+    }
+
+    .comp-row.total-row {
+      background: #111117;
+      font-weight: 700;
+      color: #f5f0e0;
+    }
+
+    .comp-row.diff-row {
+      background: #1f1e1a;
+      color: #E5C07B;
+      font-weight: 600;
+    }
+
+    .sticky-footer {
+      position: sticky;
+      bottom: 12px;
+      margin-top: 24px;
+      background: transparent;
+      z-index: 10;
+    }
+
+    .delta-bar {
+      background: #0A0A0E;
+      backdrop-filter: blur(12px);
+      border: 1px solid #2c2c34;
+      border-radius: 60px;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .delta-group {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .delta-pill {
+      background: #0F0F14;
+      padding: 6px 14px;
+      border-radius: 40px;
+      font-size: 12px;
+      font-weight: 500;
+      border-left: 2px solid #E5C07B;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 10px;
+    }
+
+    @media (max-width: 700px) {
+      .comp-row {
+        grid-template-columns: 1.5fr 0.9fr 0.9fr 0.9fr 0.9fr;
+        font-size: 11px;
+        gap: 4px;
+      }
+      .toolbar {
+        flex-direction: column;
+        align-items: stretch;
+        border-radius: 28px;
+      }
+      .search-wrapper {
+        margin-left: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <div class="hero">
+    <h1>🇪🇹 ETHIO•KCAL•MICRO</h1>
+    <h3>Build your plate · Compare meat & veg · Track macros</h3>
+  </div>
+
+  <div class="toolbar">
+    <div class="filter-group" id="filterContainer">
+      <button class="filter-chip active" data-filter="all">All Dishes</button>
+      <button class="filter-chip" data-filter="meat">🥩 Meat Entrées</button>
+      <button class="filter-chip" data-filter="veg">🥬 Vegetable Choices</button>
+      <button class="filter-chip" data-filter="mixed">🍛 Mixed Plates</button>
+    </div>
+    <div class="search-wrapper">
+      <input type="text" id="searchField" class="search-input" placeholder="🔍 Search doro, shiro, tibs...">
+    </div>
+    <button id="globalResetPlateBtn" class="action-btn">🗑️ Clear My Plate</button>
+  </div>
+
+  <!-- YOUR PLATE SECTION -->
+  <div class="plate-card">
+    <div class="plate-header">
+      <h3>🍽️ Your Custom Plate</h3>
+      <button id="clearYourPlateBtn" class="action-btn small-reset">Reset Plate</button>
+    </div>
+    <div id="yourPlateListContainer" class="your-items">
+      <span style="color:#666">— no items added yet —</span>
+    </div>
+    <div id="yourPlateTotals" class="totals-line">0 kcal · 0g P · 0g C · 0g F</div>
+  </div>
+
+  <!-- FOOD GRID -->
+  <div id="foodGrid" class="food-grid"></div>
+
+  <!-- COMPARISON A/B + DELTA SECTION -->
+  <div class="comparison-panel">
+    <div class="comp-header">
+      <h3>⚖️ Plate A vs Plate B (full nutrition)</h3>
+      <button id="resetCompareBtn" class="action-btn">Reset A/B</button>
+    </div>
+    <div id="comparisonTable" class="comparison-table"></div>
+  </div>
+
+  <div class="sticky-footer">
+    <div class="delta-bar">
+      <div class="delta-group">
+        <span class="delta-pill" id="deltaKcalDisplay">🔥 Δ 0 kcal</span>
+        <span class="delta-pill" id="deltaProteinDisplay">💪 Δ 0g P</span>
+        <span class="delta-pill" id="deltaCarbsDisplay">🌾 Δ 0g C</span>
+        <span class="delta-pill" id="deltaFatDisplay">🧈 Δ 0g F</span>
+      </div>
+      <div class="btn-group">
+        <button id="exportSessionBtn" class="action-btn">📎 Export session</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ---------- ETHIOPIAN FOOD MASTER DATA (category keys: meat, veg, mixed) ----------
+  const masterFoods = [
+    { id: 1, name: "Doro Wot", category: "meat", calories: 350, protein: 28, carbs: 14, fat: 22, image: "https://tse4.mm.bing.net/th/id/OIP.IK3MssI7-pTsdFvZpl-kWAHaF2?rs=1&pid=ImgDetMain" },
+    { id: 2, name: "Kitfo", category: "meat", calories: 420, protein: 32, carbs: 2, fat: 36, image: "https://th.bing.com/th/id/OIP.L_7irjRnNSMVbARkuGUZVgHaHa?w=180&h=180&c=7&r=0&o=7&pid=1.7" },
+    { id: 3, name: "Beef Tibs", category: "meat", calories: 390, protein: 30, carbs: 5, fat: 28, image: "https://images.squarespace-cdn.com/content/v1/51c325ece4b01f1752ee3259/1592488907301-HYXR2WFC7BXFJHXMOL8U/DSC00054.jpg" },
+    { id: 4, name: "Dulet", category: "meat", calories: 480, protein: 35, carbs: 6, fat: 32, image: "https://ethiopian-food.org/wp-content/uploads/2024/02/Dulet-Ethiopian-Fried-Tripe-and-Liver-Recipe.jpg" },
+    { id: 5, name: "Gored Gored", category: "meat", calories: 450, protein: 25, carbs: 10, fat: 30, image: "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9a/Gored_gored_plate%2C_July_2019.jpg/250px-Gored_gored_plate%2C_July_2019.jpg" },
+    { id: 6, name: "Siga Wot", category: "meat", calories: 400, protein: 20, carbs: 6, fat: 30, image: "https://www.daringgourmet.com/wp-content/uploads/2018/01/Sega-Wat-2.jpg" },
+    { id: 7, name: "Yebeg Wot", category: "meat", calories: 380, protein: 25, carbs: 8, fat: 28, image: "https://ethiopian-food.org/wp-content/uploads/2022/12/YeBeg-Wot-Ethiopian-Lamb-Stew-750x422.jpg" },
+    { id: 8, name: "Shiro Wot", category: "veg", calories: 280, protein: 12, carbs: 30, fat: 10, image: "https://www.fermentingforfoodies.com/wp-content/uploads/2019/06/Gluten-free-and-vegan-shiro-wat.jpg" },
+    { id: 9, name: "Misir Wot", category: "veg", calories: 310, protein: 18, carbs: 40, fat: 8, image: "https://www.chefspencil.com/wp-content/uploads/misir-wat.png" },
+    { id: 10, name: "Gomen", category: "veg", calories: 150, protein: 6, carbs: 10, fat: 9, image: "https://www.spiceindiaonline.com/wp-content/uploads/l_spinach2.jpg" },
+    { id: 11, name: "Injera", category: "veg", calories: 120, protein: 4, carbs: 24, fat: 1, image: "https://th.bing.com/th/id/OIP.t7e81hVvtb0m-ZV2iaNywwHaEK?w=278&h=180&c=7&r=0&o=7&pid=1.7" },
+    { id: 12, name: "Atkilt Wot", category: "veg", calories: 180, protein: 5, carbs: 22, fat: 8, image: "https://i.pinimg.com/originals/e7/9d/50/e79d50c64a6858c7ca2a3a94ce9fc1f7.png" },
+    { id: 13, name: "Firfir", category: "mixed", calories: 350, protein: 10, carbs: 42, fat: 14, image: "https://allaboutethio.com/images/quanta-firfir.jpg" },
+    { id: 14, name: "Chechebsa", category: "mixed", calories: 420, protein: 9, carbs: 55, fat: 18, image: "https://i.ytimg.com/vi/vL9WVaNFOoY/maxresdefault.jpg" },
+    { id: 15, name: "Beyaynetu", category: "mixed", calories: 600, protein: 20, carbs: 80, fat: 18, image: "https://i.ytimg.com/vi/XGv6hfosePw/maxresdefault.jpg" },
+    { id: 16, name: "Sambusa", category: "mixed", calories: 180, protein: 6, carbs: 20, fat: 8, image: "https://img.freepik.com/premium-photo/samosa-sambusa-samboksa-with-savory-filling-chicken-mince-potato-vegetables_882954-28761.jpg" },
+    { id: 17, name: "Kinche", category: "veg", calories: 260, protein: 8, carbs: 40, fat: 8, image: "https://i.ytimg.com/vi/94Lq7h7YCE4/maxresdefault.jpg" },
+    { id: 18, name: "Ethiopian Pasta", category: "mixed", calories: 420, protein: 12, carbs: 70, fat: 10, image: "https://i.ytimg.com/vi/rdBEBtZt_yw/maxresdefault.jpg" }
+  ];
+
+  // ------ APP STATE ------
+  let compareA = null;        // Plate A dish
+  let compareB = null;        // Plate B dish
+  let yourPlate = [];         // array of food items
+  let activeFilter = "all";
+  let searchTerm = "";
+
+  // DOM elements
+  const foodGridEl = document.getElementById("foodGrid");
+  const searchField = document.getElementById("searchField");
+  const yourPlateListContainer = document.getElementById("yourPlateListContainer");
+  const yourPlateTotalsSpan = document.getElementById("yourPlateTotals");
+  const comparisonTableDiv = document.getElementById("comparisonTable");
+  const deltaKcalSpan = document.getElementById("deltaKcalDisplay");
+  const deltaProteinSpan = document.getElementById("deltaProteinDisplay");
+  const deltaCarbsSpan = document.getElementById("deltaCarbsDisplay");
+  const deltaFatSpan = document.getElementById("deltaFatDisplay");
+
+  // Helper: update Your Plate UI
+  function updateYourPlateUI() {
+    if (yourPlate.length === 0) {
+      yourPlateListContainer.innerHTML = '<span style="color:#666">— no items added yet —</span>';
+      yourPlateTotalsSpan.textContent = `0 kcal · 0g P · 0g C · 0g F`;
+      return;
+    }
+    const htmlItems = yourPlate.map(item => `<span class="item-badge">${item.name}  🔥${item.calories}kcal</span>`).join('');
+    yourPlateListContainer.innerHTML = htmlItems;
+    const total = yourPlate.reduce((acc, curr) => ({
+      kcal: acc.kcal + curr.calories,
+      protein: acc.protein + curr.protein,
+      carbs: acc.carbs + curr.carbs,
+      fat: acc.fat + curr.fat
+    }), { kcal: 0, protein: 0, carbs: 0, fat: 0 });
+    yourPlateTotalsSpan.textContent = `${total.kcal} kcal · ${total.protein}g P · ${total.carbs}g C · ${total.fat}g F`;
+  }
+
+  function addToYourPlate(foodItem) {
+    yourPlate.push({ ...foodItem });
+    updateYourPlateUI();
+  }
+
+  function clearYourPlate() {
+    yourPlate = [];
+    updateYourPlateUI();
+  }
+
+  // Comparison A/B logic & Delta display & Table
+  function updateComparisonAB() {
+    const a = compareA;
+    const b = compareB;
+    comparisonTableDiv.innerHTML = '';
+    
+    // header
+    const header = document.createElement('div');
+    header.className = 'comp-row header';
+    header.innerHTML = `<span>Dish</span><span>🔥 kcal</span><span>💪 Prot</span><span>🌾 Carbs</span><span>🧈 Fat</span>`;
+    comparisonTableDiv.appendChild(header);
+
+    function addDishRow(label, dish, extraClass = '') {
+      if (!dish) return;
+      const row = document.createElement('div');
+      row.className = `comp-row ${extraClass}`;
+      row.innerHTML = `
+        <span><strong>${label}</strong> ${dish.name}</span>
+        <span>${dish.calories} kcal</span>
+        <span>${dish.protein}g</span>
+        <span>${dish.carbs}g</span>
+        <span>${dish.fat}g</span>
+      `;
+      comparisonTableDiv.appendChild(row);
+    }
+
+    if (a) addDishRow('🍽️ Plate A', a, '');
+    if (b) addDishRow('🍽️ Plate B', b, '');
+
+    if (a && b) {
+      const totalRow = document.createElement('div');
+      totalRow.className = 'comp-row total-row';
+      totalRow.innerHTML = `<span>📊 Totals (A vs B)</span><span>${a.calories} / ${b.calories}</span><span>${a.protein}g / ${b.protein}g</span><span>${a.carbs}g / ${b.carbs}g</span><span>${a.fat}g / ${b.fat}g</span>`;
+      comparisonTableDiv.appendChild(totalRow);
+
+      const diffCal = a.calories - b.calories;
+      const diffProt = a.protein - b.protein;
+      const diffCarb = a.carbs - b.carbs;
+      const diffFat = a.fat - b.fat;
+      const diffRow = document.createElement('div');
+      diffRow.className = 'comp-row diff-row';
+      diffRow.innerHTML = `<span>⚡ Difference (A - B)</span><span>${diffCal > 0 ? '+' : ''}${diffCal}</span><span>${diffProt > 0 ? '+' : ''}${diffProt}g</span><span>${diffCarb > 0 ? '+' : ''}${diffCarb}g</span><span>${diffFat > 0 ? '+' : ''}${diffFat}g</span>`;
+      comparisonTableDiv.appendChild(diffRow);
+
+      deltaKcalSpan.textContent = `🔥 Δ ${diffCal} kcal (${diffCal > 0 ? 'A > B' : diffCal < 0 ? 'B > A' : 'Even'})`;
+      deltaProteinSpan.textContent = `💪 Δ ${diffProt}g`;
+      deltaCarbsSpan.textContent = `🌾 Δ ${diffCarb}g`;
+      deltaFatSpan.textContent = `🧈 Δ ${diffFat}g`;
+    } else if (a && !b) {
+      deltaKcalSpan.textContent = `🔥 Δ — (add Plate B)`;
+      deltaProteinSpan.textContent = `💪 Δ —`;
+      deltaCarbsSpan.textContent = `🌾 Δ —`;
+      deltaFatSpan.textContent = `🧈 Δ —`;
+      const msg = document.createElement('div');
+      msg.className = 'comp-row';
+      msg.innerHTML = `<span colspan="4" style="color:#aaa">👉 Select a second dish for Plate B to compare</span>`;
+      comparisonTableDiv.appendChild(msg);
+    } else if (!a && b) {
+      deltaKcalSpan.textContent = `🔥 Δ — (add Plate A)`;
+      deltaProteinSpan.textContent = `💪 Δ —`;
+      deltaCarbsSpan.textContent = `🌾 Δ —`;
+      deltaFatSpan.textContent = `🧈 Δ —`;
+      const msg = document.createElement('div');
+      msg.className = 'comp-row';
+      msg.innerHTML = `<span colspan="4" style="color:#aaa">👉 Select a first dish for Plate A</span>`;
+      comparisonTableDiv.appendChild(msg);
+    } else {
+      deltaKcalSpan.textContent = `🔥 Δ 0 kcal (Even)`;
+      deltaProteinSpan.textContent = `💪 Δ 0g`;
+      deltaCarbsSpan.textContent = `🌾 Δ 0g`;
+      deltaFatSpan.textContent = `🧈 Δ 0g`;
+      const emptyMsg = document.createElement('div');
+      emptyMsg.className = 'comp-row';
+      emptyMsg.innerHTML = `<span colspan="4">Choose two dishes to compare nutrition</span>`;
+      comparisonTableDiv.appendChild(emptyMsg);
+    }
+  }
+
+  function assignToCompare(food) {
+    if (!compareA) {
+      compareA = food;
+    } else if (!compareB) {
+      compareB = food;
+    } else {
+      compareB = food;
+    }
+    updateComparisonAB();
+  }
+
+  function resetCompareAB() {
+    compareA = null;
+    compareB = null;
+    updateComparisonAB();
+  }
+
+  // render food grid with filters + search
+  function renderFoodGrid() {
+    foodGridEl.innerHTML = '';
+    let filtered = masterFoods.filter(item => {
+      let categoryMatch = false;
+      if (activeFilter === 'all') categoryMatch = true;
+      else if (activeFilter === 'meat') categoryMatch = (item.category === 'meat');
+      else if (activeFilter === 'veg') categoryMatch = (item.category === 'veg');
+      else if (activeFilter === 'mixed') categoryMatch = (item.category === 'mixed');
+      else categoryMatch = true;
+      
+      const searchMatch = item.name.toLowerCase().includes(searchTerm.toLowerCase());
+      return categoryMatch && searchMatch;
+    });
+
+    if (filtered.length === 0) {
+      foodGridEl.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:40px; color:#777">🍲 No dishes match — try another keyword</div>`;
+      return;
+    }
+
+    filtered.forEach(food => {
+      const tile = document.createElement('div');
+      tile.className = 'food-tile';
+      tile.innerHTML = `
+        <img class="food-img" src="${food.image}" alt="${food.name}" loading="lazy" onerror="this.src='https://placehold.co/400x200?text=Ethiopian+Food'">
+        <div class="food-info">
+          <div class="food-name">${food.name}</div>
+          <div class="macro-row">
+            <span>🔥 ${food.calories} kcal</span>
+            <span>💪 ${food.protein}g</span>
+            <span>🌾 ${food.carbs}g</span>
+            <span>🧈 ${food.fat}g</span>
+          </div>
+          <button class="add-btn" data-id="${food.id}">+ Add to Plate</button>
+          <button class="compare-btn" data-compareid="${food.id}">⚖️ Compare (A/B)</button>
+        </div>
+      `;
+      foodGridEl.appendChild(tile);
+    });
+
+    // attach events after DOM update
+    document.querySelectorAll('.add-btn').forEach(btn => {
+      btn.removeEventListener('click', addHandler);
+      btn.addEventListener('click', addHandler);
+    });
+    document.querySelectorAll('.compare-btn').forEach(btn => {
+      btn.removeEventListener('click', compareHandler);
+      btn.addEventListener('click', compareHandler);
+    });
+  }
+
+  function addHandler(e) {
+    e.stopPropagation();
+    const id = Number(e.currentTarget.dataset.id);
+    const found = masterFoods.find(f => f.id === id);
+    if (found) addToYourPlate(found);
+  }
+
+  function compareHandler(e) {
+    e.stopPropagation();
+    const id = Number(e.currentTarget.dataset.compareid);
+    const found = masterFoods.find(f => f.id === id);
+    if (found) assignToCompare(found);
+  }
+
+  // filter binding - FIXED: properly update activeFilter and re-render
+  function initFilters() {
+    const chips = document.querySelectorAll('.filter-chip');
+    chips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        chips.forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        const filterValue = chip.dataset.filter;
+        if (filterValue === 'all') activeFilter = 'all';
+        else if (filterValue === 'meat') activeFilter = 'meat';
+        else if (filterValue === 'veg') activeFilter = 'veg';
+        else if (filterValue === 'mixed') activeFilter = 'mixed';
+        else activeFilter = 'all';
+        renderFoodGrid();
+      });
+    });
+  }
+
+  function bindSearch() {
+    searchField.addEventListener('input', (e) => {
+      searchTerm = e.target.value;
+      renderFoodGrid();
+    });
+  }
+
+  // ---- INIT & BUTTONS ----
+  function setupButtons() {
+    const clearPlateBtn = document.getElementById('clearYourPlateBtn');
+    const globalResetBtn = document.getElementById('globalResetPlateBtn');
+    const resetCompareBtn = document.getElementById('resetCompareBtn');
+    const exportBtn = document.getElementById('exportSessionBtn');
+    
+    if (clearPlateBtn) {
+      clearPlateBtn.removeEventListener('click', clearYourPlate);
+      clearPlateBtn.addEventListener('click', clearYourPlate);
+    }
+    if (globalResetBtn) {
+      globalResetBtn.removeEventListener('click', clearYourPlate);
+      globalResetBtn.addEventListener('click', clearYourPlate);
+    }
+    if (resetCompareBtn) {
+      resetCompareBtn.removeEventListener('click', resetCompareAB);
+      resetCompareBtn.addEventListener('click', resetCompareAB);
+    }
+    if (exportBtn) {
+      exportBtn.removeEventListener('click', exportSession);
+      exportBtn.addEventListener('click', exportSession);
+    }
+  }
+
+  function exportSession() {
+    const exportData = {
+      timestamp: new Date().toISOString(),
+      yourPlateItems: yourPlate.map(i => ({ id: i.id, name: i.name, calories: i.calories, protein: i.protein })),
+      compareA: compareA ? { name: compareA.name, calories: compareA.calories, protein: compareA.protein } : null,
+      compareB: compareB ? { name: compareB.name, calories: compareB.calories, protein: compareB.protein } : null,
+      totalCalories: yourPlate.reduce((acc, x) => acc + x.calories, 0)
+    };
+    console.log("ETHIO EXPORT SESSION:", exportData);
+    alert("✅ Session exported to console (F12). Data includes plate items & comparisons.");
+  }
+
+  function init() {
+    initFilters();
+    bindSearch();
+    setupButtons();
+    renderFoodGrid();
+    updateYourPlateUI();
+    resetCompareAB();
+  }
+  
+  init();
+</script>
+</body>
+</html>
